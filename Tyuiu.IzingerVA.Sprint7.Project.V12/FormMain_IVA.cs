@@ -51,13 +51,17 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
             comboBoxSortDealerDirection_IVA.Items.Add("По убыванию");
             comboBoxSortDealerDirection_IVA.SelectedIndex = 0;
 
-            comboBoxChartMetric_IVA.Items.Add("Количество ЭВМ по производителям");
-            comboBoxChartMetric_IVA.Items.Add("Количество ЭВМ по фирмам-реализаторам");
-            comboBoxChartMetric_IVA.Items.Add("Средняя цена по производителям");
-            comboBoxChartMetric_IVA.Items.Add("Средний объем ОЗУ по производителям");
-            comboBoxChartMetric_IVA.Items.Add("Сравнение цен всех ЭВМ");
-            comboBoxChartMetric_IVA.Items.Add("Сравнение ОЗУ всех ЭВМ");
-            comboBoxChartMetric_IVA.SelectedIndex = 0;
+            comboBoxChartTopMetric_IVA.Items.Add("Количество ЭВМ по производителям");
+            comboBoxChartTopMetric_IVA.Items.Add("Количество ЭВМ по фирмам-реализаторам");
+            comboBoxChartTopMetric_IVA.Items.Add("Средняя цена по производителям");
+            comboBoxChartTopMetric_IVA.Items.Add("Сравнение цен всех ЭВМ");
+            comboBoxChartTopMetric_IVA.SelectedIndex = 2;
+
+            comboBoxChartBottomMetric_IVA.Items.Add("Средний объем ОЗУ по производителям");
+            comboBoxChartBottomMetric_IVA.Items.Add("Сравнение ОЗУ всех ЭВМ");
+            comboBoxChartBottomMetric_IVA.Items.Add("Количество ЭВМ по производителям");
+            comboBoxChartBottomMetric_IVA.Items.Add("Количество ЭВМ по фирмам-реализаторам");
+            comboBoxChartBottomMetric_IVA.SelectedIndex = 0;
 
             isUpdatingControls = false;
             RefreshManufacturerFilter();
@@ -65,7 +69,7 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
 
         private void SetupToolTips()
         {
-            toolTipMain_IVA.SetToolTip(textBoxSearchComputer_IVA, "Поиск по всем полям таблицы ЭВМ");
+            toolTipMain_IVA.SetToolTip(textBoxSearchComputer_IVA, "Поиск по всем столбцам таблицы ЭВМ");
             toolTipMain_IVA.SetToolTip(comboBoxFilterManufacturer_IVA, "Фильтр по производителю");
             toolTipMain_IVA.SetToolTip(comboBoxSortComputerField_IVA, "Поле сортировки");
             toolTipMain_IVA.SetToolTip(comboBoxSortComputerDirection_IVA, "Направление сортировки");
@@ -84,8 +88,9 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
             toolTipMain_IVA.SetToolTip(buttonDeleteDealer_IVA, "Удалить фирму");
             toolTipMain_IVA.SetToolTip(dataGridViewDealers_IVA, "Двойной клик — редактировать фирму");
 
-            toolTipMain_IVA.SetToolTip(comboBoxChartMetric_IVA, "Выберите показатель для графика");
-            toolTipMain_IVA.SetToolTip(buttonBuildChart_IVA, "Построить график");
+            toolTipMain_IVA.SetToolTip(comboBoxChartTopMetric_IVA, "Выбор показателя верхней гистограммы");
+            toolTipMain_IVA.SetToolTip(comboBoxChartBottomMetric_IVA, "Выбор показателя нижней гистограммы");
+            toolTipMain_IVA.SetToolTip(splitContainerMain_IVA, "Потяните разделитель, чтобы изменить ширину таблиц и гистограмм");
         }
 
         private void SubscribeEvents()
@@ -102,7 +107,7 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
             toolStripMenuItemDeleteRecord_IVA.Click += buttonDeleteActive_IVA_Click;
 
             toolStripMenuItemRefreshStats_IVA.Click += toolStripMenuItemRefreshStats_IVA_Click;
-            toolStripMenuItemBuildChart_IVA.Click += buttonOpenChart_IVA_Click;
+            toolStripMenuItemBuildChart_IVA.Click += toolStripMenuItemBuildChart_IVA_Click;
             toolStripMenuItemResetFilters_IVA.Click += toolStripMenuItemResetFilters_IVA_Click;
 
             toolStripMenuItemGuide_IVA.Click += buttonOpenGuide_IVA_Click;
@@ -113,7 +118,7 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
             toolStripButtonAdd_IVA.Click += buttonAddActive_IVA_Click;
             toolStripButtonEdit_IVA.Click += buttonEditActive_IVA_Click;
             toolStripButtonDelete_IVA.Click += buttonDeleteActive_IVA_Click;
-            toolStripButtonChart_IVA.Click += buttonOpenChart_IVA_Click;
+            toolStripButtonRefreshCharts_IVA.Click += toolStripMenuItemBuildChart_IVA_Click;
             toolStripButtonGuide_IVA.Click += buttonOpenGuide_IVA_Click;
             toolStripButtonAbout_IVA.Click += buttonOpenAbout_IVA_Click;
 
@@ -136,9 +141,8 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
             buttonDeleteDealer_IVA.Click += buttonDeleteDealer_IVA_Click;
             dataGridViewDealers_IVA.CellDoubleClick += dataGridViewDealers_IVA_CellDoubleClick;
 
-            comboBoxChartMetric_IVA.SelectedIndexChanged += buttonBuildChart_IVA_Click;
-            buttonBuildChart_IVA.Click += buttonBuildChart_IVA_Click;
-            tabControlMain_IVA.SelectedIndexChanged += tabControlMain_IVA_SelectedIndexChanged;
+            comboBoxChartTopMetric_IVA.SelectedIndexChanged += ChartMetricChanged;
+            comboBoxChartBottomMetric_IVA.SelectedIndexChanged += ChartMetricChanged;
         }
 
         private void toolStripMenuItemOpenComputers_IVA_Click(object? sender, EventArgs e)
@@ -176,6 +180,11 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
             UpdateStatistics();
         }
 
+        private void toolStripMenuItemBuildChart_IVA_Click(object? sender, EventArgs e)
+        {
+            BuildAllCharts();
+        }
+
         private void toolStripMenuItemResetFilters_IVA_Click(object? sender, EventArgs e)
         {
             ResetActiveFilters();
@@ -183,7 +192,7 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
 
         private void toolStripButtonOpen_IVA_Click(object? sender, EventArgs e)
         {
-            if (tabControlMain_IVA.SelectedTab == tabPageDealers_IVA)
+            if (tabControlTables_IVA.SelectedTab == tabPageDealers_IVA)
             {
                 OpenDealersFile();
             }
@@ -195,7 +204,7 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
 
         private void toolStripButtonSave_IVA_Click(object? sender, EventArgs e)
         {
-            if (tabControlMain_IVA.SelectedTab == tabPageDealers_IVA)
+            if (tabControlTables_IVA.SelectedTab == tabPageDealers_IVA)
             {
                 SaveDealersFile();
             }
@@ -207,7 +216,7 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
 
         private void buttonAddActive_IVA_Click(object? sender, EventArgs e)
         {
-            if (tabControlMain_IVA.SelectedTab == tabPageDealers_IVA)
+            if (tabControlTables_IVA.SelectedTab == tabPageDealers_IVA)
             {
                 AddDealer();
             }
@@ -219,7 +228,7 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
 
         private void buttonEditActive_IVA_Click(object? sender, EventArgs e)
         {
-            if (tabControlMain_IVA.SelectedTab == tabPageDealers_IVA)
+            if (tabControlTables_IVA.SelectedTab == tabPageDealers_IVA)
             {
                 EditDealer();
             }
@@ -231,7 +240,7 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
 
         private void buttonDeleteActive_IVA_Click(object? sender, EventArgs e)
         {
-            if (tabControlMain_IVA.SelectedTab == tabPageDealers_IVA)
+            if (tabControlTables_IVA.SelectedTab == tabPageDealers_IVA)
             {
                 DeleteDealer();
             }
@@ -239,12 +248,6 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
             {
                 DeleteComputer();
             }
-        }
-
-        private void buttonOpenChart_IVA_Click(object? sender, EventArgs e)
-        {
-            tabControlMain_IVA.SelectedTab = tabPageCharts_IVA;
-            BuildChart();
         }
 
         private void buttonOpenGuide_IVA_Click(object? sender, EventArgs e)
@@ -325,18 +328,9 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
             }
         }
 
-        private void buttonBuildChart_IVA_Click(object? sender, EventArgs e)
+        private void ChartMetricChanged(object? sender, EventArgs e)
         {
-            BuildChart();
-        }
-
-        private void tabControlMain_IVA_SelectedIndexChanged(object? sender, EventArgs e)
-        {
-            UpdateStatusBar("Готово");
-            if (tabControlMain_IVA.SelectedTab == tabPageCharts_IVA)
-            {
-                BuildChart();
-            }
+            BuildAllCharts();
         }
 
         private void LoadDefaultData()
@@ -367,8 +361,7 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
             RefreshManufacturerFilter();
             ApplyComputersView();
             ApplyDealersView();
-            BuildChart();
-            UpdateStatusBar("Данные загружены");
+            BuildAllCharts();
         }
 
         private void RefreshManufacturerFilter()
@@ -468,7 +461,7 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
                 string priceDisplay;
                 if (record.HasNumericPrice)
                 {
-                    priceDisplay = record.Price.ToString("N2", ru);
+                    priceDisplay = record.Price.ToString("N0", ru);
                 }
                 else if (!string.IsNullOrWhiteSpace(record.PriceDisplay))
                 {
@@ -492,8 +485,7 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
             }
 
             UpdateStatistics();
-            BuildChart();
-            UpdateStatusBar("Список ЭВМ обновлён");
+            BuildAllCharts();
         }
 
         private void ApplyDealersView()
@@ -527,8 +519,6 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
                     record.Note);
                 dataGridViewDealers_IVA.Rows[rowIndex].Tag = record;
             }
-
-            UpdateStatusBar("Список фирм обновлён");
         }
 
         private void UpdateStatistics()
@@ -551,206 +541,158 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
 
             if (priceStats.Count == displayedComputers.Count)
             {
-                labelStatCount_IVA.Text = "Количество: " + displayedComputers.Count;
+                labelStatCount_IVA.Text = "Количество ЭВМ: " + displayedComputers.Count;
             }
             else
             {
-                labelStatCount_IVA.Text = "Количество: " + displayedComputers.Count + " (с ценой: " + priceStats.Count + ")";
+                labelStatCount_IVA.Text = "Количество ЭВМ: " + displayedComputers.Count + " (с ценой: " + priceStats.Count + ")";
             }
 
-            labelStatPriceSum_IVA.Text = "Сумма цен: " + priceStats.Sum.ToString("N0", ru) + " руб.";
+            labelStatPriceMin_IVA.Text = "Минимальная цена: " + priceStats.Min.ToString("N0", ru) + " руб.";
+            labelStatPriceMax_IVA.Text = "Максимальная цена: " + priceStats.Max.ToString("N0", ru) + " руб.";
             labelStatPriceAvg_IVA.Text = "Средняя цена: " + priceStats.Average.ToString("N0", ru) + " руб.";
-            labelStatPriceMin_IVA.Text = "Мин. цена: " + priceStats.Min.ToString("N0", ru) + " руб.";
-            labelStatPriceMax_IVA.Text = "Макс. цена: " + priceStats.Max.ToString("N0", ru) + " руб.";
+            labelStatPriceSum_IVA.Text = "Сумма цен: " + priceStats.Sum.ToString("N0", ru) + " руб.";
 
-            labelStatRamSum_IVA.Text = "Сумма ОЗУ: " + ramStats.Sum.ToString("0.##", ru) + " ГБ";
-            labelStatRamAvg_IVA.Text = "Среднее ОЗУ: " + ramStats.Average.ToString("0.##", ru) + " ГБ";
             labelStatRamMin_IVA.Text = "Мин. ОЗУ: " + ramStats.Min.ToString("0.##", ru) + " ГБ";
             labelStatRamMax_IVA.Text = "Макс. ОЗУ: " + ramStats.Max.ToString("0.##", ru) + " ГБ";
+            labelStatRamAvg_IVA.Text = "Среднее ОЗУ: " + ramStats.Average.ToString("0.##", ru) + " ГБ";
+            labelStatRamSum_IVA.Text = "Сумма ОЗУ: " + ramStats.Sum.ToString("0.##", ru) + " ГБ";
         }
 
-        private void AddChartBar(Series series, ChartArea area, int xPosition, string label, double value, string tooltip, Color color)
+        private void BuildAllCharts()
         {
-            int pointIndex = series.Points.AddXY(xPosition, value);
-            DataPoint point = series.Points[pointIndex];
-            point.Color = color;
-            point.ToolTip = tooltip;
-            area.AxisX.CustomLabels.Add(xPosition - 0.5, xPosition + 0.5, label);
+            if (isUpdatingControls)
+            {
+                return;
+            }
+
+            string topMetric = "Средняя цена по производителям";
+            if (comboBoxChartTopMetric_IVA.SelectedItem != null)
+            {
+                topMetric = comboBoxChartTopMetric_IVA.SelectedItem.ToString() ?? topMetric;
+            }
+
+            string bottomMetric = "Средний объем ОЗУ по производителям";
+            if (comboBoxChartBottomMetric_IVA.SelectedItem != null)
+            {
+                bottomMetric = comboBoxChartBottomMetric_IVA.SelectedItem.ToString() ?? bottomMetric;
+            }
+
+            BuildSingleChart(chartTop_IVA, topMetric, Color.Green);
+            BuildSingleChart(chartBottom_IVA, bottomMetric, Color.Green);
         }
 
-        private void BuildChart()
+        private void BuildSingleChart(Chart chart, string metric, Color barColor)
         {
-            chartStatistics_IVA.Series.Clear();
-            chartStatistics_IVA.Titles.Clear();
-            chartStatistics_IVA.Legends[0].Enabled = false;
+            chart.Series.Clear();
+            chart.Titles.Clear();
+            chart.Legends.Clear();
 
-            ChartArea area = chartStatistics_IVA.ChartAreas[0];
+            ChartArea area = chart.ChartAreas[0];
             area.AxisX.CustomLabels.Clear();
             area.AxisX.MajorGrid.Enabled = false;
             area.AxisX.MajorTickMark.Enabled = false;
-            area.AxisX.IsLabelAutoFit = true;
-            area.AxisX.LabelStyle.Angle = -25;
-            area.AxisX.LabelStyle.Font = new Font("Segoe UI", 8.5F);
-            area.AxisX.TitleFont = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            area.AxisX.LabelStyle.Angle = -20;
+            area.AxisX.LabelStyle.Font = new Font("Segoe UI", 8F);
             area.AxisY.MajorGrid.LineColor = Color.Gainsboro;
             area.AxisY.IsStartedFromZero = true;
-            area.AxisY.TitleFont = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             area.AxisY.LabelStyle.Format = "0.##";
 
-            string metric = "Количество ЭВМ по производителям";
-            if (comboBoxChartMetric_IVA.SelectedItem != null)
-            {
-                metric = comboBoxChartMetric_IVA.SelectedItem.ToString() ?? metric;
-            }
-
             Title title = new Title(metric);
-            title.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            chartStatistics_IVA.Titles.Add(title);
+            title.Alignment = ContentAlignment.TopLeft;
+            title.Font = new Font("Segoe UI", 9F);
+            chart.Titles.Add(title);
 
-            Color[] colors =
-            {
-                Color.SteelBlue,
-                Color.MediumSeaGreen,
-                Color.SandyBrown,
-                Color.MediumPurple,
-                Color.IndianRed,
-                Color.CadetBlue,
-                Color.Goldenrod,
-                Color.PaleVioletRed
-            };
-
-            Series series = new Series("Показатель");
+            Series series = new Series("Data");
             series.ChartType = SeriesChartType.Column;
-            series.IsValueShownAsLabel = true;
+            series.Color = barColor;
             series.IsXValueIndexed = false;
-            series.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            series.BorderWidth = 0;
+            series.IsValueShownAsLabel = false;
             series["PointWidth"] = "0.6";
-            series.SmartLabelStyle.Enabled = false;
 
-            int skippedNonNumeric = 0;
-            for (int i = 0; i < displayedComputers.Count; i++)
-            {
-                if (!displayedComputers[i].HasNumericPrice)
-                {
-                    skippedNonNumeric++;
-                }
-            }
-
-            CultureInfo ru = CultureInfo.GetCultureInfo("ru-RU");
             int xPosition = 1;
+            CultureInfo ru = CultureInfo.GetCultureInfo("ru-RU");
 
-            if (metric == "Количество ЭВМ по производителям")
+            switch (metric)
             {
-                area.AxisX.Title = "Производитель";
-                area.AxisY.Title = "Количество (шт.)";
-                area.AxisY.LabelStyle.Format = "0";
-                area.AxisY.Interval = 1;
-                Dictionary<string, int> counts = dataService.GetManufacturerCounts(displayedComputers);
-                foreach (KeyValuePair<string, int> pair in counts)
-                {
-                    Color color = colors[(xPosition - 1) % colors.Length];
-                    AddChartBar(series, area, xPosition, pair.Key, pair.Value, pair.Key + ": " + pair.Value + " шт.", color);
-                    xPosition++;
-                }
-            }
-            else if (metric == "Количество ЭВМ по фирмам-реализаторам")
-            {
-                area.AxisX.Title = "Фирма-реализатор";
-                area.AxisY.Title = "Количество (шт.)";
-                area.AxisY.LabelStyle.Format = "0";
-                area.AxisY.Interval = 1;
-                Dictionary<string, int> counts = dataService.GetDealerCounts(displayedComputers);
-                foreach (KeyValuePair<string, int> pair in counts)
-                {
-                    Color color = colors[(xPosition - 1) % colors.Length];
-                    AddChartBar(series, area, xPosition, pair.Key, pair.Value, pair.Key + ": " + pair.Value + " шт.", color);
-                    xPosition++;
-                }
-            }
-            else if (metric == "Средняя цена по производителям")
-            {
-                area.AxisX.Title = "Производитель";
-                area.AxisY.Title = "Средняя цена (руб.)";
-                area.AxisY.LabelStyle.Format = "N0";
-                area.AxisY.Interval = double.NaN;
-                series.LabelFormat = "N0";
-                if (skippedNonNumeric > 0)
-                {
-                    title.Text = metric + " (учтены только числовые цены)";
-                }
-
-                Dictionary<string, double> avgPrices = dataService.GetAveragePriceByManufacturer(displayedComputers);
-                foreach (KeyValuePair<string, double> pair in avgPrices)
-                {
-                    Color color = colors[(xPosition - 1) % colors.Length];
-                    AddChartBar(series, area, xPosition, pair.Key, pair.Value, pair.Key + ": " + pair.Value.ToString("N0", ru) + " руб.", color);
-                    xPosition++;
-                }
-            }
-            else if (metric == "Средний объем ОЗУ по производителям")
-            {
-                area.AxisX.Title = "Производитель";
-                area.AxisY.Title = "Средний объем ОЗУ (ГБ)";
-                area.AxisY.LabelStyle.Format = "0.##";
-                area.AxisY.Interval = double.NaN;
-                series.LabelFormat = "0.##";
-                Dictionary<string, double> avgRam = dataService.GetAverageRamByManufacturer(displayedComputers);
-                foreach (KeyValuePair<string, double> pair in avgRam)
-                {
-                    Color color = colors[(xPosition - 1) % colors.Length];
-                    AddChartBar(series, area, xPosition, pair.Key, pair.Value, pair.Key + ": " + pair.Value.ToString("0.##", ru) + " ГБ", color);
-                    xPosition++;
-                }
-            }
-            else if (metric == "Сравнение ОЗУ всех ЭВМ")
-            {
-                area.AxisX.Title = "Модель ЭВМ";
-                area.AxisY.Title = "Объем ОЗУ (ГБ)";
-                area.AxisY.LabelStyle.Format = "0";
-                area.AxisY.Interval = double.NaN;
-                series.LabelFormat = "0";
-                for (int i = 0; i < displayedComputers.Count; i++)
-                {
-                    ComputerRecord record = displayedComputers[i];
-                    string shortLabel = ShortenChartLabel(record.Manufacturer, record.ProcessorType);
-                    Color color = colors[(xPosition - 1) % colors.Length];
-                    AddChartBar(series, area, xPosition, shortLabel, record.RamGb, record.Manufacturer + " " + record.ProcessorType + ": " + record.RamGb + " ГБ", color);
-                    xPosition++;
-                }
-            }
-            else
-            {
-                area.AxisX.Title = "Модель ЭВМ";
-                area.AxisY.Title = "Цена (руб.)";
-                area.AxisY.LabelStyle.Format = "N0";
-                area.AxisY.Interval = double.NaN;
-                series.LabelFormat = "N0";
-                if (skippedNonNumeric > 0)
-                {
-                    title.Text = metric + " (без нечисловых цен: " + skippedNonNumeric + ")";
-                }
-
-                for (int i = 0; i < displayedComputers.Count; i++)
-                {
-                    ComputerRecord record = displayedComputers[i];
-                    if (!record.HasNumericPrice)
+                case "Количество ЭВМ по производителям":
+                    area.AxisY.LabelStyle.Format = "0";
+                    area.AxisY.Interval = 1;
+                    Dictionary<string, int> manCounts = dataService.GetManufacturerCounts(displayedComputers);
+                    foreach (KeyValuePair<string, int> pair in manCounts)
                     {
-                        continue;
+                        AddBar(series, area, xPosition, pair.Key, pair.Value, pair.Key + ": " + pair.Value + " шт.");
+                        xPosition++;
                     }
+                    break;
 
-                    string shortLabel = ShortenChartLabel(record.Manufacturer, record.ProcessorType);
-                    Color color = colors[(xPosition - 1) % colors.Length];
-                    AddChartBar(series, area, xPosition, shortLabel, record.Price, record.Manufacturer + " " + record.ProcessorType + ": " + record.Price.ToString("N0", ru) + " руб.", color);
-                    xPosition++;
-                }
+                case "Количество ЭВМ по фирмам-реализаторам":
+                    area.AxisY.LabelStyle.Format = "0";
+                    area.AxisY.Interval = 1;
+                    Dictionary<string, int> dealerCounts = dataService.GetDealerCounts(displayedComputers);
+                    foreach (KeyValuePair<string, int> pair in dealerCounts)
+                    {
+                        AddBar(series, area, xPosition, pair.Key, pair.Value, pair.Key + ": " + pair.Value + " шт.");
+                        xPosition++;
+                    }
+                    break;
+
+                case "Средняя цена по производителям":
+                    area.AxisY.LabelStyle.Format = "N0";
+                    area.AxisY.Interval = double.NaN;
+                    Dictionary<string, double> avgPrices = dataService.GetAveragePriceByManufacturer(displayedComputers);
+                    foreach (KeyValuePair<string, double> pair in avgPrices)
+                    {
+                        AddBar(series, area, xPosition, pair.Key, pair.Value, pair.Key + ": " + pair.Value.ToString("N0", ru) + " руб.");
+                        xPosition++;
+                    }
+                    break;
+
+                case "Средний объем ОЗУ по производителям":
+                    area.AxisY.LabelStyle.Format = "0.##";
+                    area.AxisY.Interval = double.NaN;
+                    Dictionary<string, double> avgRam = dataService.GetAverageRamByManufacturer(displayedComputers);
+                    foreach (KeyValuePair<string, double> pair in avgRam)
+                    {
+                        AddBar(series, area, xPosition, pair.Key, pair.Value, pair.Key + ": " + pair.Value.ToString("0.##", ru) + " ГБ");
+                        xPosition++;
+                    }
+                    break;
+
+                case "Сравнение ОЗУ всех ЭВМ":
+                    area.AxisY.LabelStyle.Format = "0";
+                    area.AxisY.Interval = double.NaN;
+                    for (int i = 0; i < displayedComputers.Count; i++)
+                    {
+                        ComputerRecord record = displayedComputers[i];
+                        string shortLabel = ShortenChartLabel(record.Manufacturer, record.ProcessorType);
+                        AddBar(series, area, xPosition, shortLabel, record.RamGb, record.Manufacturer + " " + record.ProcessorType + ": " + record.RamGb + " ГБ");
+                        xPosition++;
+                    }
+                    break;
+
+                default:
+                    area.AxisY.LabelStyle.Format = "N0";
+                    area.AxisY.Interval = double.NaN;
+                    for (int i = 0; i < displayedComputers.Count; i++)
+                    {
+                        ComputerRecord record = displayedComputers[i];
+                        if (!record.HasNumericPrice)
+                        {
+                            continue;
+                        }
+                        string shortLabel = ShortenChartLabel(record.Manufacturer, record.ProcessorType);
+                        AddBar(series, area, xPosition, shortLabel, record.Price, record.Manufacturer + " " + record.ProcessorType + ": " + record.Price.ToString("N0", ru) + " руб.");
+                        xPosition++;
+                    }
+                    break;
             }
 
-            chartStatistics_IVA.Series.Add(series);
+            chart.Series.Add(series);
 
             if (series.Points.Count == 0)
             {
-                title.Text = "Нет числовых данных для построения диаграммы";
+                title.Text = "Нет числовых данных";
                 area.AxisX.Minimum = 0;
                 area.AxisX.Maximum = 1;
                 area.AxisY.Maximum = double.NaN;
@@ -772,14 +714,21 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
 
             if (maxValue > 0)
             {
-                area.AxisY.Maximum = Math.Ceiling(maxValue * 1.15);
+                area.AxisY.Maximum = Math.Ceiling(maxValue * 1.1);
             }
             else
             {
                 area.AxisY.Maximum = double.NaN;
             }
 
-            chartStatistics_IVA.Invalidate();
+            chart.Invalidate();
+        }
+
+        private void AddBar(Series series, ChartArea area, int xPosition, string label, double value, string tooltip)
+        {
+            int pointIndex = series.Points.AddXY(xPosition, value);
+            series.Points[pointIndex].ToolTip = tooltip;
+            area.AxisX.CustomLabels.Add(xPosition - 0.5, xPosition + 0.5, label);
         }
 
         private string ShortenChartLabel(string manufacturer, string processor)
@@ -789,32 +738,6 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
                 .Replace("AMD Ryzen ", "R", StringComparison.OrdinalIgnoreCase)
                 .Trim();
             return manufacturer + " " + cpu;
-        }
-
-        private void UpdateStatusBar(string message)
-        {
-            if (tabControlMain_IVA.SelectedTab == tabPageDealers_IVA)
-            {
-                string fileName = "не выбран";
-                if (!string.IsNullOrEmpty(dealersFilePath))
-                {
-                    fileName = Path.GetFileName(dealersFilePath);
-                }
-                toolStripStatusLabelFile_IVA.Text = "Фирмы: " + fileName;
-                toolStripStatusLabelCount_IVA.Text = "Записей: " + displayedDealers.Count + " из " + allDealers.Count;
-            }
-            else
-            {
-                string fileName = "не выбран";
-                if (!string.IsNullOrEmpty(computersFilePath))
-                {
-                    fileName = Path.GetFileName(computersFilePath);
-                }
-                toolStripStatusLabelFile_IVA.Text = "ЭВМ: " + fileName;
-                toolStripStatusLabelCount_IVA.Text = "Записей: " + displayedComputers.Count + " из " + allComputers.Count;
-            }
-
-            toolStripStatusLabelMessage_IVA.Text = message;
         }
 
         private List<string> CollectDealerNames()
@@ -845,8 +768,7 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
                 computersFilePath = openFileDialogCsv_IVA.FileName;
                 RefreshManufacturerFilter();
                 ApplyComputersView();
-                tabControlMain_IVA.SelectedTab = tabPageComputers_IVA;
-                UpdateStatusBar("Файл ЭВМ загружен");
+                tabControlTables_IVA.SelectedTab = tabPageComputers_IVA;
             }
             catch (Exception ex)
             {
@@ -867,8 +789,7 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
                 allDealers = dataService.LoadDealers(openFileDialogCsv_IVA.FileName);
                 dealersFilePath = openFileDialogCsv_IVA.FileName;
                 ApplyDealersView();
-                tabControlMain_IVA.SelectedTab = tabPageDealers_IVA;
-                UpdateStatusBar("Файл фирм загружен");
+                tabControlTables_IVA.SelectedTab = tabPageDealers_IVA;
             }
             catch (Exception ex)
             {
@@ -896,7 +817,6 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
             {
                 dataService.SaveComputers(saveFileDialogCsv_IVA.FileName, allComputers);
                 computersFilePath = saveFileDialogCsv_IVA.FileName;
-                UpdateStatusBar("Файл ЭВМ сохранён");
                 MessageBox.Show("Данные ЭВМ сохранены.", "Сохранение", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
@@ -925,7 +845,6 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
             {
                 dataService.SaveDealers(saveFileDialogCsv_IVA.FileName, allDealers);
                 dealersFilePath = saveFileDialogCsv_IVA.FileName;
-                UpdateStatusBar("Файл фирм сохранён");
                 MessageBox.Show("Данные фирм сохранены.", "Сохранение", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
@@ -950,7 +869,6 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
             {
                 dataService.SaveComputers(computersFilePath, allComputers);
                 dataService.SaveDealers(dealersFilePath, allDealers);
-                UpdateStatusBar("Все данные сохранены");
                 MessageBox.Show("Файлы сохранены.", "Сохранение", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
@@ -967,7 +885,6 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
                 allComputers.Add(dialog.ResultRecord);
                 RefreshManufacturerFilter();
                 ApplyComputersView();
-                UpdateStatusBar("Запись ЭВМ добавлена");
             }
         }
 
@@ -989,7 +906,6 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
                     allComputers[index] = dialog.ResultRecord;
                     RefreshManufacturerFilter();
                     ApplyComputersView();
-                    UpdateStatusBar("Запись ЭВМ обновлена");
                 }
             }
         }
@@ -1014,7 +930,6 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
                 allComputers.Remove(selected);
                 RefreshManufacturerFilter();
                 ApplyComputersView();
-                UpdateStatusBar("Запись ЭВМ удалена");
             }
         }
 
@@ -1025,7 +940,6 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
             {
                 allDealers.Add(dialog.ResultRecord);
                 ApplyDealersView();
-                UpdateStatusBar("Фирма добавлена");
             }
         }
 
@@ -1046,7 +960,6 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
                 {
                     allDealers[index] = dialog.ResultRecord;
                     ApplyDealersView();
-                    UpdateStatusBar("Данные фирмы обновлены");
                 }
             }
         }
@@ -1070,13 +983,12 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
             {
                 allDealers.Remove(selected);
                 ApplyDealersView();
-                UpdateStatusBar("Фирма удалена");
             }
         }
 
         private void ResetActiveFilters()
         {
-            if (tabControlMain_IVA.SelectedTab == tabPageDealers_IVA)
+            if (tabControlTables_IVA.SelectedTab == tabPageDealers_IVA)
             {
                 ResetDealersFilter();
             }
@@ -1095,7 +1007,6 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
             comboBoxSortComputerDirection_IVA.SelectedIndex = 0;
             isUpdatingControls = false;
             ApplyComputersView();
-            UpdateStatusBar("Фильтры сброшены");
         }
 
         private void ResetDealersFilter()
@@ -1106,7 +1017,6 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
             comboBoxSortDealerDirection_IVA.SelectedIndex = 0;
             isUpdatingControls = false;
             ApplyDealersView();
-            UpdateStatusBar("Фильтры сброшены");
         }
     }
 }
