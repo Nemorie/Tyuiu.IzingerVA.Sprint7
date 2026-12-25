@@ -7,14 +7,40 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
     {
         public ComputerRecord ResultRecord { get; private set; }
 
-        public FormEditComputer_IVA(IEnumerable<string> dealerNames, ComputerRecord? existing = null)
+        public FormEditComputer_IVA(List<string> dealerNames, ComputerRecord? existing = null)
         {
             InitializeComponent();
 
             comboBoxDealerName_IVA.Items.Clear();
-            foreach (string name in dealerNames.Where(n => !string.IsNullOrWhiteSpace(n)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(n => n))
+            List<string> uniqueDealers = new List<string>();
+            for (int i = 0; i < dealerNames.Count; i++)
             {
-                comboBoxDealerName_IVA.Items.Add(name);
+                string name = dealerNames[i];
+                if (string.IsNullOrWhiteSpace(name))
+                {
+                    continue;
+                }
+
+                bool alreadyExists = false;
+                for (int j = 0; j < uniqueDealers.Count; j++)
+                {
+                    if (uniqueDealers[j].Equals(name, StringComparison.OrdinalIgnoreCase))
+                    {
+                        alreadyExists = true;
+                        break;
+                    }
+                }
+
+                if (!alreadyExists)
+                {
+                    uniqueDealers.Add(name);
+                }
+            }
+
+            uniqueDealers.Sort(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < uniqueDealers.Count; i++)
+            {
+                comboBoxDealerName_IVA.Items.Add(uniqueDealers[i]);
             }
 
             if (existing != null)
@@ -22,32 +48,59 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
                 Text = "Редактировать ЭВМ";
                 textBoxManufacturer_IVA.Text = existing.Manufacturer;
                 textBoxProcessorType_IVA.Text = existing.ProcessorType;
-                textBoxFrequency_IVA.Text = !string.IsNullOrWhiteSpace(existing.ClockFrequencyDisplay)
-                    ? existing.ClockFrequencyDisplay
-                    : existing.ClockFrequencyGhz.ToString("0.##", CultureInfo.InvariantCulture);
-                numericUpDownRam_IVA.Value = Math.Clamp(existing.RamGb, (int)numericUpDownRam_IVA.Minimum, (int)numericUpDownRam_IVA.Maximum);
-                numericUpDownDisk_IVA.Value = Math.Clamp(existing.DiskGb, (int)numericUpDownDisk_IVA.Minimum, (int)numericUpDownDisk_IVA.Maximum);
-                dateTimePickerReleaseDate_IVA.Value = existing.ReleaseDate >= dateTimePickerReleaseDate_IVA.MinDate && existing.ReleaseDate <= dateTimePickerReleaseDate_IVA.MaxDate
-                    ? existing.ReleaseDate
-                    : DateTime.Today;
-                textBoxPrice_IVA.Text = !existing.HasNumericPrice && !string.IsNullOrWhiteSpace(existing.PriceDisplay)
-                    ? existing.PriceDisplay
-                    : existing.Price.ToString("0.##", CultureInfo.InvariantCulture);
-                comboBoxDealerName_IVA.Text = existing.DealerName;
-                ResultRecord = new ComputerRecord
+
+                if (!string.IsNullOrWhiteSpace(existing.ClockFrequencyDisplay))
                 {
-                    Manufacturer = existing.Manufacturer,
-                    ProcessorType = existing.ProcessorType,
-                    ClockFrequencyGhz = existing.ClockFrequencyGhz,
-                    ClockFrequencyDisplay = existing.ClockFrequencyDisplay,
-                    RamGb = existing.RamGb,
-                    DiskGb = existing.DiskGb,
-                    ReleaseDate = existing.ReleaseDate,
-                    Price = existing.Price,
-                    PriceDisplay = existing.PriceDisplay,
-                    HasNumericPrice = existing.HasNumericPrice,
-                    DealerName = existing.DealerName
-                };
+                    textBoxFrequency_IVA.Text = existing.ClockFrequencyDisplay;
+                }
+                else
+                {
+                    textBoxFrequency_IVA.Text = existing.ClockFrequencyGhz.ToString("0.##", CultureInfo.InvariantCulture);
+                }
+
+                decimal ramValue = existing.RamGb;
+                if (ramValue < numericUpDownRam_IVA.Minimum) ramValue = numericUpDownRam_IVA.Minimum;
+                if (ramValue > numericUpDownRam_IVA.Maximum) ramValue = numericUpDownRam_IVA.Maximum;
+                numericUpDownRam_IVA.Value = ramValue;
+
+                decimal diskValue = existing.DiskGb;
+                if (diskValue < numericUpDownDisk_IVA.Minimum) diskValue = numericUpDownDisk_IVA.Minimum;
+                if (diskValue > numericUpDownDisk_IVA.Maximum) diskValue = numericUpDownDisk_IVA.Maximum;
+                numericUpDownDisk_IVA.Value = diskValue;
+
+                if (existing.ReleaseDate >= dateTimePickerReleaseDate_IVA.MinDate &&
+                    existing.ReleaseDate <= dateTimePickerReleaseDate_IVA.MaxDate)
+                {
+                    dateTimePickerReleaseDate_IVA.Value = existing.ReleaseDate;
+                }
+                else
+                {
+                    dateTimePickerReleaseDate_IVA.Value = DateTime.Today;
+                }
+
+                if (!existing.HasNumericPrice && !string.IsNullOrWhiteSpace(existing.PriceDisplay))
+                {
+                    textBoxPrice_IVA.Text = existing.PriceDisplay;
+                }
+                else
+                {
+                    textBoxPrice_IVA.Text = existing.Price.ToString("0.##", CultureInfo.InvariantCulture);
+                }
+
+                comboBoxDealerName_IVA.Text = existing.DealerName;
+
+                ResultRecord = new ComputerRecord();
+                ResultRecord.Manufacturer = existing.Manufacturer;
+                ResultRecord.ProcessorType = existing.ProcessorType;
+                ResultRecord.ClockFrequencyGhz = existing.ClockFrequencyGhz;
+                ResultRecord.ClockFrequencyDisplay = existing.ClockFrequencyDisplay;
+                ResultRecord.RamGb = existing.RamGb;
+                ResultRecord.DiskGb = existing.DiskGb;
+                ResultRecord.ReleaseDate = existing.ReleaseDate;
+                ResultRecord.Price = existing.Price;
+                ResultRecord.PriceDisplay = existing.PriceDisplay;
+                ResultRecord.HasNumericPrice = existing.HasNumericPrice;
+                ResultRecord.DealerName = existing.DealerName;
             }
             else
             {
@@ -69,35 +122,35 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
         {
             if (string.IsNullOrWhiteSpace(textBoxManufacturer_IVA.Text))
             {
-                MessageBox.Show("Укажите фирму-изготовитель.", "Проверка данных", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Укажите фирму-изготовитель.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 textBoxManufacturer_IVA.Focus();
                 return;
             }
 
             if (string.IsNullOrWhiteSpace(textBoxProcessorType_IVA.Text))
             {
-                MessageBox.Show("Укажите тип процессора.", "Проверка данных", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Укажите тип процессора.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 textBoxProcessorType_IVA.Focus();
                 return;
             }
 
             if (string.IsNullOrWhiteSpace(textBoxFrequency_IVA.Text))
             {
-                MessageBox.Show("Укажите тактовую частоту.", "Проверка данных", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Укажите тактовую частоту.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 textBoxFrequency_IVA.Focus();
                 return;
             }
 
             if (string.IsNullOrWhiteSpace(textBoxPrice_IVA.Text))
             {
-                MessageBox.Show("Укажите цену.", "Проверка данных", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Укажите цену.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 textBoxPrice_IVA.Focus();
                 return;
             }
 
             if (string.IsNullOrWhiteSpace(comboBoxDealerName_IVA.Text))
             {
-                MessageBox.Show("Укажите фирму-реализатора.", "Проверка данных", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Укажите фирму-реализатора.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 comboBoxDealerName_IVA.Focus();
                 return;
             }
@@ -106,22 +159,26 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
             double frequency = DataService.ExtractLeadingDouble(rawFrequency, out _);
 
             string rawPrice = textBoxPrice_IVA.Text.Trim();
-            bool hasNumericPrice = DataService.TryParseDouble(rawPrice, out double price);
-
-            ResultRecord = new ComputerRecord
+            double price;
+            bool hasNumericPrice = DataService.TryParseDouble(rawPrice, out price);
+            if (!hasNumericPrice)
             {
-                Manufacturer = textBoxManufacturer_IVA.Text.Trim(),
-                ProcessorType = textBoxProcessorType_IVA.Text.Trim(),
-                ClockFrequencyGhz = frequency,
-                ClockFrequencyDisplay = rawFrequency,
-                RamGb = (int)numericUpDownRam_IVA.Value,
-                DiskGb = (int)numericUpDownDisk_IVA.Value,
-                ReleaseDate = dateTimePickerReleaseDate_IVA.Value.Date,
-                Price = hasNumericPrice ? price : 0,
-                PriceDisplay = rawPrice,
-                HasNumericPrice = hasNumericPrice,
-                DealerName = comboBoxDealerName_IVA.Text.Trim()
-            };
+                price = 0;
+            }
+
+            ComputerRecord record = new ComputerRecord();
+            record.Manufacturer = textBoxManufacturer_IVA.Text.Trim();
+            record.ProcessorType = textBoxProcessorType_IVA.Text.Trim();
+            record.ClockFrequencyGhz = frequency;
+            record.ClockFrequencyDisplay = rawFrequency;
+            record.RamGb = (int)numericUpDownRam_IVA.Value;
+            record.DiskGb = (int)numericUpDownDisk_IVA.Value;
+            record.ReleaseDate = dateTimePickerReleaseDate_IVA.Value.Date;
+            record.Price = price;
+            record.PriceDisplay = rawPrice;
+            record.HasNumericPrice = hasNumericPrice;
+            record.DealerName = comboBoxDealerName_IVA.Text.Trim();
+            ResultRecord = record;
 
             DialogResult = DialogResult.OK;
             Close();

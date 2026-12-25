@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text;
-using System.Text.RegularExpressions;
 
 namespace Tyuiu.IzingerVA.Sprint7.Project.V12.Lib
 {
@@ -36,38 +35,39 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12.Lib
                 string rawFrequency = parts[2].Trim();
                 double frequency = ExtractLeadingDouble(rawFrequency, out _);
 
-                if (!int.TryParse(parts[3].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int ram))
-                {
-                    ram = 0;
-                }
+                int ram = 0;
+                int.TryParse(parts[3].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out ram);
 
-                if (!int.TryParse(parts[4].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int disk))
-                {
-                    disk = 0;
-                }
+                int disk = 0;
+                int.TryParse(parts[4].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out disk);
 
-                if (!TryParseDate(parts[5], out DateTime releaseDate))
+                DateTime releaseDate;
+                if (!TryParseDate(parts[5], out releaseDate))
                 {
                     releaseDate = DateTime.Today;
                 }
 
                 string rawPrice = parts[6].Trim();
-                bool hasNumericPrice = TryParseDouble(rawPrice, out double price);
-
-                records.Add(new ComputerRecord
+                double price;
+                bool hasNumericPrice = TryParseDouble(rawPrice, out price);
+                if (!hasNumericPrice)
                 {
-                    Manufacturer = parts[0].Trim(),
-                    ProcessorType = parts[1].Trim(),
-                    ClockFrequencyGhz = frequency,
-                    ClockFrequencyDisplay = rawFrequency,
-                    RamGb = ram,
-                    DiskGb = disk,
-                    ReleaseDate = releaseDate,
-                    Price = hasNumericPrice ? price : 0,
-                    PriceDisplay = rawPrice,
-                    HasNumericPrice = hasNumericPrice,
-                    DealerName = parts[7].Trim()
-                });
+                    price = 0;
+                }
+
+                ComputerRecord record = new ComputerRecord();
+                record.Manufacturer = parts[0].Trim();
+                record.ProcessorType = parts[1].Trim();
+                record.ClockFrequencyGhz = frequency;
+                record.ClockFrequencyDisplay = rawFrequency;
+                record.RamGb = ram;
+                record.DiskGb = disk;
+                record.ReleaseDate = releaseDate;
+                record.Price = price;
+                record.PriceDisplay = rawPrice;
+                record.HasNumericPrice = hasNumericPrice;
+                record.DealerName = parts[7].Trim();
+                records.Add(record);
             }
 
             return records;
@@ -75,33 +75,35 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12.Lib
 
         public void SaveComputers(string path, List<ComputerRecord> records)
         {
-            List<string> lines = new List<string>(records.Count + 1)
+            List<string> lines = new List<string>();
+            lines.Add(ComputerHeader);
+
+            for (int i = 0; i < records.Count; i++)
             {
-                ComputerHeader
-            };
-
-            foreach (ComputerRecord item in records)
-            {
-                string frequencyText = !string.IsNullOrWhiteSpace(item.ClockFrequencyDisplay)
-                    ? item.ClockFrequencyDisplay
-                    : item.ClockFrequencyGhz.ToString("0.##", CultureInfo.InvariantCulture);
-
-                string priceText = !item.HasNumericPrice && !string.IsNullOrWhiteSpace(item.PriceDisplay)
-                    ? item.PriceDisplay
-                    : item.Price.ToString("0.##", CultureInfo.InvariantCulture);
-
-                string line = string.Join(";", new[]
+                ComputerRecord item = records[i];
+                string frequencyText = item.ClockFrequencyDisplay;
+                if (string.IsNullOrWhiteSpace(frequencyText))
                 {
-                    SanitizeField(item.Manufacturer),
-                    SanitizeField(item.ProcessorType),
-                    SanitizeField(frequencyText),
-                    item.RamGb.ToString(CultureInfo.InvariantCulture),
-                    item.DiskGb.ToString(CultureInfo.InvariantCulture),
-                    item.ReleaseDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-                    SanitizeField(priceText),
-                    SanitizeField(item.DealerName)
-                });
-                lines.Add(line);
+                    frequencyText = item.ClockFrequencyGhz.ToString("0.##", CultureInfo.InvariantCulture);
+                }
+
+                string priceText = item.Price.ToString("0.##", CultureInfo.InvariantCulture);
+                if (!item.HasNumericPrice && !string.IsNullOrWhiteSpace(item.PriceDisplay))
+                {
+                    priceText = item.PriceDisplay;
+                }
+
+                string[] fields = new string[8];
+                fields[0] = SanitizeField(item.Manufacturer);
+                fields[1] = SanitizeField(item.ProcessorType);
+                fields[2] = SanitizeField(frequencyText);
+                fields[3] = item.RamGb.ToString(CultureInfo.InvariantCulture);
+                fields[4] = item.DiskGb.ToString(CultureInfo.InvariantCulture);
+                fields[5] = item.ReleaseDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                fields[6] = SanitizeField(priceText);
+                fields[7] = SanitizeField(item.DealerName);
+
+                lines.Add(string.Join(";", fields));
             }
 
             string? directory = Path.GetDirectoryName(path);
@@ -137,13 +139,12 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12.Lib
                     continue;
                 }
 
-                records.Add(new DealerRecord
-                {
-                    Name = parts[0].Trim(),
-                    Address = parts[1].Trim(),
-                    Phone = parts[2].Trim(),
-                    Note = parts[3].Trim()
-                });
+                DealerRecord record = new DealerRecord();
+                record.Name = parts[0].Trim();
+                record.Address = parts[1].Trim();
+                record.Phone = parts[2].Trim();
+                record.Note = parts[3].Trim();
+                records.Add(record);
             }
 
             return records;
@@ -151,21 +152,19 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12.Lib
 
         public void SaveDealers(string path, List<DealerRecord> records)
         {
-            List<string> lines = new List<string>(records.Count + 1)
-            {
-                DealerHeader
-            };
+            List<string> lines = new List<string>();
+            lines.Add(DealerHeader);
 
-            foreach (DealerRecord item in records)
+            for (int i = 0; i < records.Count; i++)
             {
-                string line = string.Join(";", new[]
-                {
-                    SanitizeField(item.Name),
-                    SanitizeField(item.Address),
-                    SanitizeField(item.Phone),
-                    SanitizeField(item.Note)
-                });
-                lines.Add(line);
+                DealerRecord item = records[i];
+                string[] fields = new string[4];
+                fields[0] = SanitizeField(item.Name);
+                fields[1] = SanitizeField(item.Address);
+                fields[2] = SanitizeField(item.Phone);
+                fields[3] = SanitizeField(item.Note);
+
+                lines.Add(string.Join(";", fields));
             }
 
             string? directory = Path.GetDirectoryName(path);
@@ -179,100 +178,172 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12.Lib
 
         public List<ComputerRecord> FilterComputers(List<ComputerRecord> records, string searchText, string manufacturerFilter)
         {
-            IEnumerable<ComputerRecord> query = records;
-
-            if (!string.IsNullOrWhiteSpace(manufacturerFilter) &&
-                !manufacturerFilter.Equals("Все производители", StringComparison.OrdinalIgnoreCase))
-            {
-                query = query.Where(r => r.Manufacturer.Equals(manufacturerFilter, StringComparison.OrdinalIgnoreCase));
-            }
-
+            List<ComputerRecord> result = new List<ComputerRecord>();
+            string text = "";
             if (!string.IsNullOrWhiteSpace(searchText))
             {
-                string text = searchText.Trim();
-                query = query.Where(r =>
-                    r.Manufacturer.Contains(text, StringComparison.OrdinalIgnoreCase) ||
-                    r.ProcessorType.Contains(text, StringComparison.OrdinalIgnoreCase) ||
-                    r.DealerName.Contains(text, StringComparison.OrdinalIgnoreCase) ||
-                    r.ClockFrequencyDisplay.Contains(text, StringComparison.OrdinalIgnoreCase) ||
-                    r.ClockFrequencyGhz.ToString(CultureInfo.InvariantCulture).Contains(text, StringComparison.OrdinalIgnoreCase) ||
-                    r.RamGb.ToString(CultureInfo.InvariantCulture).Contains(text, StringComparison.OrdinalIgnoreCase) ||
-                    r.DiskGb.ToString(CultureInfo.InvariantCulture).Contains(text, StringComparison.OrdinalIgnoreCase) ||
-                    r.ReleaseDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture).Contains(text, StringComparison.OrdinalIgnoreCase) ||
-                    r.PriceDisplay.Contains(text, StringComparison.OrdinalIgnoreCase) ||
-                    (r.HasNumericPrice && r.Price.ToString(CultureInfo.InvariantCulture).Contains(text, StringComparison.OrdinalIgnoreCase)));
+                text = searchText.Trim();
             }
 
-            return query.ToList();
+            bool filterByManufacturer = !string.IsNullOrWhiteSpace(manufacturerFilter) &&
+                !manufacturerFilter.Equals("Все производители", StringComparison.OrdinalIgnoreCase);
+
+            for (int i = 0; i < records.Count; i++)
+            {
+                ComputerRecord r = records[i];
+
+                if (filterByManufacturer && !r.Manufacturer.Equals(manufacturerFilter, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                if (text.Length > 0)
+                {
+                    bool found =
+                        r.Manufacturer.Contains(text, StringComparison.OrdinalIgnoreCase) ||
+                        r.ProcessorType.Contains(text, StringComparison.OrdinalIgnoreCase) ||
+                        r.DealerName.Contains(text, StringComparison.OrdinalIgnoreCase) ||
+                        r.ClockFrequencyDisplay.Contains(text, StringComparison.OrdinalIgnoreCase) ||
+                        r.ClockFrequencyGhz.ToString(CultureInfo.InvariantCulture).Contains(text, StringComparison.OrdinalIgnoreCase) ||
+                        r.RamGb.ToString(CultureInfo.InvariantCulture).Contains(text, StringComparison.OrdinalIgnoreCase) ||
+                        r.DiskGb.ToString(CultureInfo.InvariantCulture).Contains(text, StringComparison.OrdinalIgnoreCase) ||
+                        r.ReleaseDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture).Contains(text, StringComparison.OrdinalIgnoreCase) ||
+                        r.PriceDisplay.Contains(text, StringComparison.OrdinalIgnoreCase) ||
+                        (r.HasNumericPrice && r.Price.ToString(CultureInfo.InvariantCulture).Contains(text, StringComparison.OrdinalIgnoreCase));
+
+                    if (!found)
+                    {
+                        continue;
+                    }
+                }
+
+                result.Add(r);
+            }
+
+            return result;
         }
 
         public List<DealerRecord> FilterDealers(List<DealerRecord> records, string searchText)
         {
+            List<DealerRecord> result = new List<DealerRecord>();
+
             if (string.IsNullOrWhiteSpace(searchText))
             {
-                return records.ToList();
+                for (int i = 0; i < records.Count; i++)
+                {
+                    result.Add(records[i]);
+                }
+                return result;
             }
 
             string text = searchText.Trim();
-            return records.Where(r =>
-                r.Name.Contains(text, StringComparison.OrdinalIgnoreCase) ||
-                r.Address.Contains(text, StringComparison.OrdinalIgnoreCase) ||
-                r.Phone.Contains(text, StringComparison.OrdinalIgnoreCase) ||
-                r.Note.Contains(text, StringComparison.OrdinalIgnoreCase)).ToList();
+            for (int i = 0; i < records.Count; i++)
+            {
+                DealerRecord r = records[i];
+                if (r.Name.Contains(text, StringComparison.OrdinalIgnoreCase) ||
+                    r.Address.Contains(text, StringComparison.OrdinalIgnoreCase) ||
+                    r.Phone.Contains(text, StringComparison.OrdinalIgnoreCase) ||
+                    r.Note.Contains(text, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.Add(r);
+                }
+            }
+
+            return result;
         }
 
         public List<ComputerRecord> SortComputers(List<ComputerRecord> records, string sortField, bool ascending)
         {
-            IEnumerable<ComputerRecord> sorted = sortField switch
+            List<ComputerRecord> result = new List<ComputerRecord>();
+            for (int i = 0; i < records.Count; i++)
             {
-                "Фирма-изготовитель" => ascending
-                    ? records.OrderBy(r => r.Manufacturer, StringComparer.OrdinalIgnoreCase)
-                    : records.OrderByDescending(r => r.Manufacturer, StringComparer.OrdinalIgnoreCase),
-                "Тип процессора" => ascending
-                    ? records.OrderBy(r => r.ProcessorType, StringComparer.OrdinalIgnoreCase)
-                    : records.OrderByDescending(r => r.ProcessorType, StringComparer.OrdinalIgnoreCase),
-                "Тактовая частота (ГГц)" => ascending
-                    ? records.OrderBy(r => r.ClockFrequencyGhz)
-                    : records.OrderByDescending(r => r.ClockFrequencyGhz),
-                "ОЗУ (ГБ)" => ascending
-                    ? records.OrderBy(r => r.RamGb)
-                    : records.OrderByDescending(r => r.RamGb),
-                "Объем диска (ГБ)" => ascending
-                    ? records.OrderBy(r => r.DiskGb)
-                    : records.OrderByDescending(r => r.DiskGb),
-                "Дата выпуска" => ascending
-                    ? records.OrderBy(r => r.ReleaseDate)
-                    : records.OrderByDescending(r => r.ReleaseDate),
-                "Цена (руб.)" => ascending
-                    ? records.OrderBy(r => !r.HasNumericPrice).ThenBy(r => r.Price)
-                    : records.OrderByDescending(r => !r.HasNumericPrice).ThenByDescending(r => r.Price),
-                "Фирма-реализатор" => ascending
-                    ? records.OrderBy(r => r.DealerName, StringComparer.OrdinalIgnoreCase)
-                    : records.OrderByDescending(r => r.DealerName, StringComparer.OrdinalIgnoreCase),
-                _ => ascending
-                    ? records.OrderBy(r => r.Manufacturer, StringComparer.OrdinalIgnoreCase)
-                    : records.OrderByDescending(r => r.Manufacturer, StringComparer.OrdinalIgnoreCase)
-            };
+                result.Add(records[i]);
+            }
 
-            return sorted.ToList();
+            for (int i = 0; i < result.Count - 1; i++)
+            {
+                for (int j = i + 1; j < result.Count; j++)
+                {
+                    int cmp = CompareComputers(result[i], result[j], sortField);
+                    if ((ascending && cmp > 0) || (!ascending && cmp < 0))
+                    {
+                        ComputerRecord temp = result[i];
+                        result[i] = result[j];
+                        result[j] = temp;
+                    }
+                }
+            }
+
+            return result;
+        }
+
+        private int CompareComputers(ComputerRecord a, ComputerRecord b, string sortField)
+        {
+            switch (sortField)
+            {
+                case "Тип процессора":
+                    return string.Compare(a.ProcessorType, b.ProcessorType, StringComparison.OrdinalIgnoreCase);
+                case "Тактовая частота (ГГц)":
+                    return a.ClockFrequencyGhz.CompareTo(b.ClockFrequencyGhz);
+                case "ОЗУ (ГБ)":
+                    return a.RamGb.CompareTo(b.RamGb);
+                case "Объем диска (ГБ)":
+                    return a.DiskGb.CompareTo(b.DiskGb);
+                case "Дата выпуска":
+                    return a.ReleaseDate.CompareTo(b.ReleaseDate);
+                case "Цена (руб.)":
+                    if (a.HasNumericPrice && !b.HasNumericPrice)
+                    {
+                        return -1;
+                    }
+                    if (!a.HasNumericPrice && b.HasNumericPrice)
+                    {
+                        return 1;
+                    }
+                    return a.Price.CompareTo(b.Price);
+                case "Фирма-реализатор":
+                    return string.Compare(a.DealerName, b.DealerName, StringComparison.OrdinalIgnoreCase);
+                default:
+                    return string.Compare(a.Manufacturer, b.Manufacturer, StringComparison.OrdinalIgnoreCase);
+            }
         }
 
         public List<DealerRecord> SortDealers(List<DealerRecord> records, string sortField, bool ascending)
         {
-            IEnumerable<DealerRecord> sorted = sortField switch
+            List<DealerRecord> result = new List<DealerRecord>();
+            for (int i = 0; i < records.Count; i++)
             {
-                "Адрес" => ascending
-                    ? records.OrderBy(r => r.Address, StringComparer.OrdinalIgnoreCase)
-                    : records.OrderByDescending(r => r.Address, StringComparer.OrdinalIgnoreCase),
-                "Телефон" => ascending
-                    ? records.OrderBy(r => r.Phone, StringComparer.OrdinalIgnoreCase)
-                    : records.OrderByDescending(r => r.Phone, StringComparer.OrdinalIgnoreCase),
-                _ => ascending
-                    ? records.OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
-                    : records.OrderByDescending(r => r.Name, StringComparer.OrdinalIgnoreCase)
-            };
+                result.Add(records[i]);
+            }
 
-            return sorted.ToList();
+            for (int i = 0; i < result.Count - 1; i++)
+            {
+                for (int j = i + 1; j < result.Count; j++)
+                {
+                    int cmp;
+                    switch (sortField)
+                    {
+                        case "Адрес":
+                            cmp = string.Compare(result[i].Address, result[j].Address, StringComparison.OrdinalIgnoreCase);
+                            break;
+                        case "Телефон":
+                            cmp = string.Compare(result[i].Phone, result[j].Phone, StringComparison.OrdinalIgnoreCase);
+                            break;
+                        default:
+                            cmp = string.Compare(result[i].Name, result[j].Name, StringComparison.OrdinalIgnoreCase);
+                            break;
+                    }
+
+                    if ((ascending && cmp > 0) || (!ascending && cmp < 0))
+                    {
+                        DealerRecord temp = result[i];
+                        result[i] = result[j];
+                        result[j] = temp;
+                    }
+                }
+            }
+
+            return result;
         }
 
         public int FindCount(double[] values)
@@ -296,7 +367,8 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12.Lib
             {
                 return 0;
             }
-            return Math.Round(FindSumValue(values) / values.Length, 2);
+            double sum = FindSumValue(values);
+            return Math.Round(sum / values.Length, 2);
         }
 
         public double FindMinValue(double[] values)
@@ -337,62 +409,154 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12.Lib
 
         public DataStatistics CalculateStatistics(double[] values)
         {
-            return new DataStatistics
-            {
-                Count = FindCount(values),
-                Sum = FindSumValue(values),
-                Average = FindAverageValue(values),
-                Min = FindMinValue(values),
-                Max = FindMaxValue(values)
-            };
+            DataStatistics stats = new DataStatistics();
+            stats.Count = FindCount(values);
+            stats.Sum = FindSumValue(values);
+            stats.Average = FindAverageValue(values);
+            stats.Min = FindMinValue(values);
+            stats.Max = FindMaxValue(values);
+            return stats;
         }
 
         public Dictionary<string, int> GetManufacturerCounts(List<ComputerRecord> records)
         {
-            return records
-                .GroupBy(r => r.Manufacturer, StringComparer.OrdinalIgnoreCase)
-                .OrderByDescending(g => g.Count())
-                .ThenBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
-                .ToDictionary(g => g.Key, g => g.Count());
+            Dictionary<string, int> counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < records.Count; i++)
+            {
+                string key = records[i].Manufacturer;
+                if (counts.ContainsKey(key))
+                {
+                    counts[key]++;
+                }
+                else
+                {
+                    counts.Add(key, 1);
+                }
+            }
+            return counts;
         }
 
         public Dictionary<string, int> GetDealerCounts(List<ComputerRecord> records)
         {
-            return records
-                .Where(r => !string.IsNullOrWhiteSpace(r.DealerName))
-                .GroupBy(r => r.DealerName, StringComparer.OrdinalIgnoreCase)
-                .OrderByDescending(g => g.Count())
-                .ThenBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
-                .ToDictionary(g => g.Key, g => g.Count());
+            Dictionary<string, int> counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < records.Count; i++)
+            {
+                string key = records[i].DealerName;
+                if (string.IsNullOrWhiteSpace(key))
+                {
+                    continue;
+                }
+
+                if (counts.ContainsKey(key))
+                {
+                    counts[key]++;
+                }
+                else
+                {
+                    counts.Add(key, 1);
+                }
+            }
+            return counts;
         }
 
         public Dictionary<string, double> GetAveragePriceByManufacturer(List<ComputerRecord> records)
         {
-            return records
-                .Where(r => r.HasNumericPrice)
-                .GroupBy(r => r.Manufacturer, StringComparer.OrdinalIgnoreCase)
-                .OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
-                .ToDictionary(g => g.Key, g => Math.Round(g.Average(x => x.Price), 2));
+            Dictionary<string, double> sums = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, int> counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+            for (int i = 0; i < records.Count; i++)
+            {
+                ComputerRecord r = records[i];
+                if (!r.HasNumericPrice)
+                {
+                    continue;
+                }
+
+                if (sums.ContainsKey(r.Manufacturer))
+                {
+                    sums[r.Manufacturer] += r.Price;
+                    counts[r.Manufacturer]++;
+                }
+                else
+                {
+                    sums.Add(r.Manufacturer, r.Price);
+                    counts.Add(r.Manufacturer, 1);
+                }
+            }
+
+            Dictionary<string, double> result = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+            foreach (KeyValuePair<string, double> pair in sums)
+            {
+                result.Add(pair.Key, Math.Round(pair.Value / counts[pair.Key], 2));
+            }
+            return result;
         }
 
         public Dictionary<string, double> GetAverageRamByManufacturer(List<ComputerRecord> records)
         {
-            return records
-                .GroupBy(r => r.Manufacturer, StringComparer.OrdinalIgnoreCase)
-                .OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
-                .ToDictionary(g => g.Key, g => Math.Round(g.Average(x => x.RamGb), 2));
+            Dictionary<string, double> sums = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, int> counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+            for (int i = 0; i < records.Count; i++)
+            {
+                ComputerRecord r = records[i];
+                if (sums.ContainsKey(r.Manufacturer))
+                {
+                    sums[r.Manufacturer] += r.RamGb;
+                    counts[r.Manufacturer]++;
+                }
+                else
+                {
+                    sums.Add(r.Manufacturer, r.RamGb);
+                    counts.Add(r.Manufacturer, 1);
+                }
+            }
+
+            Dictionary<string, double> result = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+            foreach (KeyValuePair<string, double> pair in sums)
+            {
+                result.Add(pair.Key, Math.Round(pair.Value / counts[pair.Key], 2));
+            }
+            return result;
         }
 
         public static double ExtractLeadingDouble(string raw, out bool success)
         {
-            if (TryParseDouble(raw, out double directValue))
+            double directValue;
+            if (TryParseDouble(raw, out directValue))
             {
                 success = true;
                 return directValue;
             }
 
-            Match match = Regex.Match(raw.Trim(), @"^-?\d+([.,]\d+)?");
-            if (match.Success && TryParseDouble(match.Value, out double extractedValue))
+            string trimmed = raw.Trim();
+            string numberText = "";
+            bool hasSeparator = false;
+
+            for (int i = 0; i < trimmed.Length; i++)
+            {
+                char ch = trimmed[i];
+                if (char.IsDigit(ch))
+                {
+                    numberText += ch;
+                }
+                else if ((ch == '.' || ch == ',') && !hasSeparator && numberText.Length > 0)
+                {
+                    numberText += '.';
+                    hasSeparator = true;
+                }
+                else if (ch == '-' && i == 0)
+                {
+                    numberText += ch;
+                }
+                else
+                {
+                    break;
+                }
+            }
+
+            double extractedValue;
+            if (numberText.Length > 0 && TryParseDouble(numberText, out extractedValue))
             {
                 success = true;
                 return extractedValue;
@@ -417,8 +581,11 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12.Lib
         {
             string trimmed = raw.Trim();
             string[] formats = { "yyyy-MM-dd", "dd.MM.yyyy", "d.M.yyyy", "yyyy/MM/dd" };
-            return DateTime.TryParseExact(trimmed, formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out result) ||
-                   DateTime.TryParse(trimmed, CultureInfo.GetCultureInfo("ru-RU"), DateTimeStyles.None, out result);
+            if (DateTime.TryParseExact(trimmed, formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out result))
+            {
+                return true;
+            }
+            return DateTime.TryParse(trimmed, CultureInfo.GetCultureInfo("ru-RU"), DateTimeStyles.None, out result);
         }
     }
 }
