@@ -539,14 +539,7 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
             DataStatistics ramStats = dataService.CalculateStatistics(rams);
             CultureInfo ru = CultureInfo.GetCultureInfo("ru-RU");
 
-            if (priceStats.Count == displayedComputers.Count)
-            {
-                labelStatCount_IVA.Text = "Количество ЭВМ: " + displayedComputers.Count;
-            }
-            else
-            {
-                labelStatCount_IVA.Text = "Количество ЭВМ: " + displayedComputers.Count + " (с ценой: " + priceStats.Count + ")";
-            }
+            labelStatCount_IVA.Text = "Количество ЭВМ: " + displayedComputers.Count;
 
             labelStatPriceMin_IVA.Text = "Минимальная цена: " + priceStats.Min.ToString("N0", ru) + " руб.";
             labelStatPriceMax_IVA.Text = "Максимальная цена: " + priceStats.Max.ToString("N0", ru) + " руб.";
