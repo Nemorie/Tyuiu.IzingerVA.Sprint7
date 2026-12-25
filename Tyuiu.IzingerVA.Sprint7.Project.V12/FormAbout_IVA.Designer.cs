@@ -20,7 +20,7 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
             labelDeveloperName_IVA = new Label();
             labelGroupName_IVA = new Label();
             labelUniversityName_IVA = new Label();
-            labelInstituteName_IVA = new Label();
+            labelInstituteName_IVA = new Label(); 
             labelProjectDescription_IVA = new Label();
             labelInternalName_IVA = new Label();
             buttonCloseAbout_IVA = new Button();
