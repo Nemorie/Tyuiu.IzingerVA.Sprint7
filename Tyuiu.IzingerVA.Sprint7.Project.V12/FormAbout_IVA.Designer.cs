@@ -19,8 +19,6 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
             labelVariantInfo_IVA = new Label();
             labelDeveloperName_IVA = new Label();
             labelGroupName_IVA = new Label();
-            labelUniversityName_IVA = new Label();
-            labelInstituteName_IVA = new Label(); 
             labelProjectDescription_IVA = new Label();
             labelInternalName_IVA = new Label();
             buttonCloseAbout_IVA = new Button();
@@ -61,42 +59,26 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
             labelProjectDescription_IVA.TabIndex = 4;
             labelProjectDescription_IVA.Text = "Приложение предназначено для ведения базы данных персональных ЭВМ и фирм-реализаторов с хранением в CSV, статистикой и визуализацией графиков.";
 
-            labelUniversityName_IVA.AutoSize = true;
-            labelUniversityName_IVA.Location = new Point(18, 206);
-            labelUniversityName_IVA.Name = "labelUniversityName_IVA";
-            labelUniversityName_IVA.Size = new Size(360, 20);
-            labelUniversityName_IVA.TabIndex = 5;
-            labelUniversityName_IVA.Text = "Тюменский индустриальный университет (с) 2026";
-
-            labelInstituteName_IVA.AutoSize = true;
-            labelInstituteName_IVA.Location = new Point(18, 232);
-            labelInstituteName_IVA.Name = "labelInstituteName_IVA";
-            labelInstituteName_IVA.Size = new Size(380, 20);
-            labelInstituteName_IVA.TabIndex = 6;
-            labelInstituteName_IVA.Text = "Институт математики и цифровых технологий";
-
             labelInternalName_IVA.AutoSize = true;
             labelInternalName_IVA.ForeColor = SystemColors.GrayText;
-            labelInternalName_IVA.Location = new Point(18, 266);
+            labelInternalName_IVA.Location = new Point(18, 206);
             labelInternalName_IVA.Name = "labelInternalName_IVA";
             labelInternalName_IVA.Size = new Size(360, 20);
-            labelInternalName_IVA.TabIndex = 7;
+            labelInternalName_IVA.TabIndex = 5;
             labelInternalName_IVA.Text = "Внутреннее имя: Tyuiu.IzingerVA.Sprint7.Project.V12";
 
-            buttonCloseAbout_IVA.Location = new Point(342, 300);
+            buttonCloseAbout_IVA.Location = new Point(342, 240);
             buttonCloseAbout_IVA.Name = "buttonCloseAbout_IVA";
             buttonCloseAbout_IVA.Size = new Size(100, 32);
-            buttonCloseAbout_IVA.TabIndex = 8;
+            buttonCloseAbout_IVA.TabIndex = 6;
             buttonCloseAbout_IVA.Text = "Закрыть";
             buttonCloseAbout_IVA.UseVisualStyleBackColor = true;
 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(460, 348);
+            ClientSize = new Size(460, 288);
             Controls.Add(buttonCloseAbout_IVA);
             Controls.Add(labelInternalName_IVA);
-            Controls.Add(labelInstituteName_IVA);
-            Controls.Add(labelUniversityName_IVA);
             Controls.Add(labelProjectDescription_IVA);
             Controls.Add(labelGroupName_IVA);
             Controls.Add(labelDeveloperName_IVA);
@@ -116,8 +98,6 @@ namespace Tyuiu.IzingerVA.Sprint7.Project.V12
         private Label labelVariantInfo_IVA;
         private Label labelDeveloperName_IVA;
         private Label labelGroupName_IVA;
-        private Label labelUniversityName_IVA;
-        private Label labelInstituteName_IVA;
         private Label labelProjectDescription_IVA;
         private Label labelInternalName_IVA;
         private Button buttonCloseAbout_IVA;
